@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package meetnote.v1alpha;
+
+option csharp_namespace = "MeetNote.Proto.V1Alpha";
+option go_package = "github.com/meetnote/meetnote/proto/gen/go/meetnote/v1alpha;meetingpb";
+
+// MeetingRelayService はクライアント音声を受信し、Google Cloud Speech へ橋渡しします。
+service MeetingRelayService {
+  // AudioStream は単一ミックスの PCM フレームをストリーミング送信します。
+  rpc AudioStream(stream AudioChunk) returns (stream TranscriptionEvent);
+}
+
+message AudioChunk {
+  // ミリ秒単位の録音開始基準タイムスタンプ
+  int64 timestamp_ms = 1;
+  // PCM 16bit little-endian, 48kHz, mono の生データ
+  bytes pcm16le_data = 2;
+  // オプション: 送信経路のメタ情報（gRPC, gRPC-Web など）
+  map<string, string> attributes = 3;
+}
+
+message TranscriptionEvent {
+  oneof event {
+    PartialResult partial = 1;
+    FinalResult final = 2;
+    ControlMessage control = 3;
+  }
+}
+
+message PartialResult {
+  string text = 1;
+  double confidence = 2;
+  int64 start_timestamp_ms = 3;
+  int64 end_timestamp_ms = 4;
+}
+
+message FinalResult {
+  string text = 1;
+  double confidence = 2;
+  repeated WordInfo words = 3;
+  string speaker_tag = 4;
+}
+
+message WordInfo {
+  string text = 1;
+  int64 start_timestamp_ms = 2;
+  int64 end_timestamp_ms = 3;
+  double confidence = 4;
+}
+
+message ControlMessage {
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    ACK = 1;
+    KEEPALIVE = 2;
+    ERROR = 3;
+  }
+
+  Type type = 1;
+  string detail = 2;
+}

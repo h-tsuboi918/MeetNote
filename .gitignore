@@ -1,0 +1,24 @@
+# Build outputs
+bin/
+obj/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# Logs
+logs/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Generated code
+proto/gen/
+client/WPFApp/Generated/
+
+.cache/
+.serena/
+node_modules/
